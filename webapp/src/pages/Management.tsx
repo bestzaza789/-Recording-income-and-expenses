@@ -9,6 +9,7 @@ import { CategoryForm } from '../components/CategoryForm';
 import { BookmarkForm } from '../components/BookmarkForm';
 import { RecurringForm } from '../components/RecurringForm';
 import { GoogleSyncCard } from '../components/GoogleSyncCard';
+import { BackupCard } from '../components/BackupCard';
 import { ThemePicker } from '../components/ThemePicker';
 import { DailyLimitSetting } from '../components/DailyLimitSetting';
 import { AccountsSection } from '../components/management/AccountsSection';
@@ -136,6 +137,7 @@ export function Management() {
       )}
 
       <GoogleSyncCard />
+      <BackupCard />
 
       {accountModal && (
         <AccountForm
