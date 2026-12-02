@@ -9,7 +9,10 @@ import { EMPTY } from '../lib/empty';
 import { addTransaction } from '../db/transactionManager';
 import type { ParsedData } from '../ocr/ocrService';
 import { accountMatchesBank } from '../ocr/parseSlip';
-import { accountForSuffix, declineSuffix, forgetSuffix, lockSuggestion, recordSighting, rememberSuffix } from '../ocr/slipMemory';
+import {
+  accountForSuffix, declineSuffix, forgetSuffix, lockSuggestion, recordSighting, rememberSuffix,
+  categoryForSuffix, declineCategorySuffix, forgetCategorySuffix, categoryLockSuggestion, recordCategorySighting, rememberCategorySuffix,
+} from '../ocr/slipMemory';
 import { categoryFor, sortAccounts } from '../lib/lookup';
 import { formatCurrency, formatDateTime, toDatetimeLocalValue } from '../lib/format';
 import { TRANSACTION_TYPE_LABEL } from '../lib/labels';
@@ -92,6 +95,12 @@ export function ScannedTransactionForm({
 
   useEffect(() => {
     if (!expenseCategories.length) return;
+    const exists = (id?: string) => (id && expenseCategories.some((c) => c.id === id) ? id : undefined);
+    const fromRemembered = accountNumberCount >= 2 ? exists(categoryForSuffix(receiverSuffix)) : undefined;
+    if (fromRemembered) {
+      setCategoryId(fromRemembered);
+      return;
+    }
     let match;
     if (parsedData.categoryKeyword === 'food') {
       match = expenseCategories.find((c) => c.name.toLowerCase().includes('food') || c.name.includes('อาหาร'));
@@ -100,7 +109,7 @@ export function ScannedTransactionForm({
     }
     setCategoryId((match ?? expenseCategories[0]).id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories.length, parsedData.categoryKeyword]);
+  }, [categories.length, parsedData.categoryKeyword, accountNumberCount, receiverSuffix]);
 
   const amountNum = parseFloat(amount);
 
@@ -138,10 +147,19 @@ export function ScannedTransactionForm({
         { role: 'sender' as const, suggestion: lockSuggestion(senderSuffix) },
         { role: 'receiver' as const, suggestion: lockSuggestion(receiverSuffix) },
       ] as const).flatMap(({ role, suggestion }) => {
-        const account = suggestion && accounts.find((a) => a.id === suggestion.accountId);
+        const account = suggestion && accounts.find((a) => a.id === suggestion.targetId);
         return suggestion && account ? [{ role, suggestion, account }] : [];
       })
     : [];
+
+  // Same, but for "this merchant number is always this expense category".
+  const categoryLockPrompt = mode === 'expense' && initialized && accountNumberCount >= 2
+    ? (() => {
+        const suggestion = categoryLockSuggestion(receiverSuffix);
+        const category = suggestion && expenseCategories.find((c) => c.id === suggestion.targetId);
+        return suggestion && category ? { suggestion, category } : undefined;
+      })()
+    : undefined;
   void memoryVersion; // re-read the lock prompts after the user answers one
 
   function acceptLock(role: 'sender' | 'receiver', suffix: string, id: string) {
@@ -158,8 +176,19 @@ export function ScannedTransactionForm({
     setMemoryVersion((v) => v + 1);
   }
 
+  function acceptCategoryLock(suffix: string, id: string) {
+    rememberCategorySuffix(suffix, id);
+    setCategoryId(id);
+    setMemoryVersion((v) => v + 1);
+  }
+
   function rejectLock(suffix: string) {
     declineSuffix(suffix);
+    setMemoryVersion((v) => v + 1);
+  }
+
+  function rejectCategoryLock(suffix: string) {
+    declineCategorySuffix(suffix);
     setMemoryVersion((v) => v + 1);
   }
 
@@ -176,8 +205,14 @@ export function ScannedTransactionForm({
     // correction; an unlocked one just gains a sighting toward a lock prompt.
     if (accountNumberCount >= 2) {
       learn(senderSuffix, accountId);
-      if (mode === 'transfer') learn(receiverSuffix, toAccountId);
-      else forgetSuffix(receiverSuffix);
+      if (mode === 'transfer') {
+        learn(receiverSuffix, toAccountId);
+        forgetCategorySuffix(receiverSuffix);
+      } else {
+        forgetSuffix(receiverSuffix);
+        if (categoryForSuffix(receiverSuffix)) rememberCategorySuffix(receiverSuffix, categoryId);
+        else recordCategorySighting(receiverSuffix, categoryId);
+      }
     }
 
     await onSaved?.();
@@ -215,6 +250,19 @@ export function ScannedTransactionForm({
           </div>
         </div>
       ))}
+
+      {categoryLockPrompt && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 13 }}>
+            <strong>เลขบัญชีลงท้าย {categoryLockPrompt.suggestion.suffix}</strong> (ผู้รับ) จ่ายเป็นหมวด "{categoryLockPrompt.category.name}" แล้ว {categoryLockPrompt.suggestion.count} ครั้ง
+            <div className="text-secondary-sm">ล็อกเลขนี้ไว้กับหมวดนี้เลยไหม ครั้งหน้าจะเลือกให้อัตโนมัติ</div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button className="upload-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => acceptCategoryLock(categoryLockPrompt.suggestion.suffix, categoryLockPrompt.category.id)}>ล็อก</button>
+            <button className="icon-btn" style={{ flex: 1, justifyContent: 'center', marginRight: 0 }} onClick={() => rejectCategoryLock(categoryLockPrompt.suggestion.suffix)}>ไม่ต้อง</button>
+          </div>
+        </div>
+      )}
 
       {possibleDuplicates.length > 0 && (
         <div className="card" style={{ marginBottom: 12, borderColor: 'var(--yellow)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
