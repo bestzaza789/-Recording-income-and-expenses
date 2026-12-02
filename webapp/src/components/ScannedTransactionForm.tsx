@@ -9,7 +9,7 @@ import { EMPTY } from '../lib/empty';
 import { addTransaction } from '../db/transactionManager';
 import type { ParsedData } from '../ocr/ocrService';
 import { accountMatchesBank } from '../ocr/parseSlip';
-import { accountForSuffix, forgetSuffix, rememberSuffix } from '../ocr/slipMemory';
+import { accountForSuffix, declineSuffix, forgetSuffix, lockSuggestion, recordSighting, rememberSuffix } from '../ocr/slipMemory';
 import { categoryFor, sortAccounts } from '../lib/lookup';
 import { formatCurrency, formatDateTime, toDatetimeLocalValue } from '../lib/format';
 import { TRANSACTION_TYPE_LABEL } from '../lib/labels';
@@ -48,6 +48,10 @@ export function ScannedTransactionForm({
   const [note, setNote] = useState('สแกนจากสลิป');
   const [transferReason, setTransferReason] = useState<'name' | 'remembered' | null>(null);
   const [initialized, setInitialized] = useState(false);
+  // How the source account was picked, so the form can say how sure it is.
+  const [accountSource, setAccountSource] = useState<'locked' | 'bank' | 'unknown' | 'user'>('unknown');
+  // Bumped after the user answers a lock prompt so the suggestions are re-read.
+  const [memoryVersion, setMemoryVersion] = useState(0);
 
   const [senderSuffix, receiverSuffix] = parsedData.accountSuffixes;
   const accountNumberCount = parsedData.accountSuffixes.length;
@@ -65,6 +69,7 @@ export function ScannedTransactionForm({
       : undefined;
     const fromId = fromRemembered ?? fromKeyword ?? accounts[0].id;
     setAccountId(fromId);
+    setAccountSource(fromRemembered ? 'locked' : fromKeyword ? 'bank' : 'unknown');
 
     // Receiver is the user's own account if the slip shows the same person on
     // both sides, or if this receiver number was confirmed as theirs before.
@@ -120,6 +125,42 @@ export function ScannedTransactionForm({
     ? !validAmount || !accountId || !categoryId
     : !validAmount || !accountId || !toAccountId || accountId === toAccountId;
 
+  function learn(suffix: string | undefined, id: string) {
+    if (accountForSuffix(suffix)) rememberSuffix(suffix, id);
+    else recordSighting(suffix, id);
+  }
+
+  // Numbers on this slip that keep turning up with the same wallet: offer to lock them.
+  const lockPrompts = initialized && accountNumberCount >= 2
+    ? ([
+        { role: 'sender' as const, suggestion: lockSuggestion(senderSuffix) },
+        { role: 'receiver' as const, suggestion: lockSuggestion(receiverSuffix) },
+      ] as const).flatMap(({ role, suggestion }) => {
+        const account = suggestion && accounts.find((a) => a.id === suggestion.accountId);
+        return suggestion && account ? [{ role, suggestion, account }] : [];
+      })
+    : [];
+  void memoryVersion; // re-read the lock prompts after the user answers one
+
+  function acceptLock(role: 'sender' | 'receiver', suffix: string, id: string) {
+    rememberSuffix(suffix, id);
+    if (role === 'sender') {
+      setAccountId(id);
+      setAccountSource('locked');
+    } else if (id !== accountId) {
+      setMode('transfer');
+      setToAccountId(id);
+      setTransferReason('remembered');
+      if (note === 'สแกนจากสลิป') setNote('โอนเข้าบัญชีตัวเอง');
+    }
+    setMemoryVersion((v) => v + 1);
+  }
+
+  function rejectLock(suffix: string) {
+    declineSuffix(suffix);
+    setMemoryVersion((v) => v + 1);
+  }
+
   async function save() {
     if (disabled) return;
     if (mode === 'transfer') {
@@ -129,10 +170,11 @@ export function ScannedTransactionForm({
     }
 
     // Learn from the confirmed choice. Only trust sender/receiver order when the
-    // slip shows both account numbers.
+    // slip shows both account numbers. A locked number follows the user's
+    // correction; an unlocked one just gains a sighting toward a lock prompt.
     if (accountNumberCount >= 2) {
-      rememberSuffix(senderSuffix, accountId);
-      if (mode === 'transfer') rememberSuffix(receiverSuffix, toAccountId);
+      learn(senderSuffix, accountId);
+      if (mode === 'transfer') learn(receiverSuffix, toAccountId);
       else forgetSuffix(receiverSuffix);
     }
 
@@ -158,6 +200,19 @@ export function ScannedTransactionForm({
           {' '}ถ้าไม่ใช่ กด รายจ่าย
         </div>
       )}
+
+      {lockPrompts.map(({ role, suggestion, account }) => (
+        <div key={suggestion.suffix} className="card" style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 13 }}>
+            <strong>เลขบัญชีลงท้าย {suggestion.suffix}</strong> ({role === 'sender' ? 'ผู้โอน' : 'ผู้รับ'}) เจอกับ "{account.name}" แล้ว {suggestion.count} ครั้ง
+            <div className="text-secondary-sm">ล็อกเลขนี้ไว้กับกระเป๋านี้เลยไหม ครั้งหน้าจะเลือกให้อัตโนมัติ</div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button className="upload-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => acceptLock(role, suggestion.suffix, account.id)}>ล็อก</button>
+            <button className="icon-btn" style={{ flex: 1, justifyContent: 'center', marginRight: 0 }} onClick={() => rejectLock(suggestion.suffix)}>ไม่ต้อง</button>
+          </div>
+        </div>
+      ))}
 
       {possibleDuplicates.length > 0 && (
         <div className="card" style={{ marginBottom: 12, borderColor: 'var(--yellow)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
@@ -190,10 +245,17 @@ export function ScannedTransactionForm({
           </div>
           <div className="form-row">
             <label>{mode === 'transfer' ? 'จากบัญชี' : 'บัญชี'}</label>
-            <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            <select value={accountId} onChange={(e) => { setAccountId(e.target.value); setAccountSource('user'); }}>
               {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </div>
+          {accountSource !== 'user' && (
+            <div className="text-secondary-sm" style={{ padding: '0 16px 8px' }}>
+              {accountSource === 'locked' && `เลือกจากเลขบัญชีลงท้าย ${senderSuffix} ที่ล็อกไว้`}
+              {accountSource === 'bank' && 'เดาจากชื่อธนาคารบนสลิป ตรวจสอบก่อนบันทึก'}
+              {accountSource === 'unknown' && 'เดาบัญชีไม่ได้ ตรวจสอบก่อนบันทึก'}
+            </div>
+          )}
           {mode === 'transfer' ? (
             <div className="form-row">
               <label>ไปยังบัญชี</label>
