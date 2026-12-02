@@ -3,7 +3,7 @@ import { Receipt } from 'lucide-react';
 import { Modal } from './Modal';
 import { APPS_SCRIPT_CODE, isSlipInboxEnabled, setSlipInboxEnabled } from '../lib/sheets/inbox';
 
-export function SlipInboxSetup({ sheetUrl }: { sheetUrl: string | null }) {
+export function SlipInboxSetup({ sheetUrl, embedded = false }: { sheetUrl: string | null; embedded?: boolean }) {
   const [enabled, setEnabled] = useState(isSlipInboxEnabled());
   const [showGuide, setShowGuide] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -24,10 +24,12 @@ export function SlipInboxSetup({ sheetUrl }: { sheetUrl: string | null }) {
   }
 
   return (
-    <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-      <div className="icon-label-row" style={{ fontWeight: 600, marginBottom: 6 }}>
-        <Receipt size={16} /> สลิปอัตโนมัติ (iPhone)
-      </div>
+    <div style={embedded ? undefined : { marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+      {!embedded && (
+        <div className="icon-label-row" style={{ fontWeight: 600, marginBottom: 6 }}>
+          <Receipt size={16} /> สลิปอัตโนมัติ (iPhone)
+        </div>
+      )}
       <div className="text-secondary-sm" style={{ marginBottom: 10 }}>
         ใช้แอปคำสั่งลัดอ่านสลิปให้เองหลังโอนเงิน แล้วมากดยืนยันในหน้าหลัก ไม่ใช้ก็ไม่ต้องเปิด
       </div>

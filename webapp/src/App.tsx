@@ -12,6 +12,7 @@ import { Analytics } from './pages/Analytics';
 import { Budget } from './pages/Budget';
 import { AccountDetail } from './pages/AccountDetail';
 import { Guide } from './pages/Guide';
+import { Settings } from './pages/Settings';
 import { TourOverlay } from './components/TourOverlay';
 import { LockScreen } from './components/LockScreen';
 
@@ -27,6 +28,7 @@ function App() {
           <Route path="/budget" element={<Budget />} />
           <Route path="/account/:id" element={<AccountDetail />} />
           <Route path="/guide" element={<Guide />} />
+          <Route path="/settings/:section?" element={<Settings />} />
         </Routes>
         <BottomNav />
         <SaveToast />

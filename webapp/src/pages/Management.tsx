@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Settings as SettingsIcon } from 'lucide-react';
 import { PageSkeleton } from '../components/Skeleton';
 import { db, type Account, type Bookmark, type Category, type CategoryType, type RecurringRule } from '../db/db';
 import { EMPTY } from '../lib/empty';
@@ -8,12 +9,6 @@ import { AccountForm } from '../components/AccountForm';
 import { CategoryForm } from '../components/CategoryForm';
 import { BookmarkForm } from '../components/BookmarkForm';
 import { RecurringForm } from '../components/RecurringForm';
-import { GoogleSyncCard } from '../components/GoogleSyncCard';
-import { BackupCard } from '../components/BackupCard';
-import { WeatherSetting } from '../components/WeatherSetting';
-import { PinLockSetting } from '../components/PinLockSetting';
-import { ThemePicker } from '../components/ThemePicker';
-import { DailyLimitSetting } from '../components/DailyLimitSetting';
 import { AccountsSection } from '../components/management/AccountsSection';
 import { CategoriesSection } from '../components/management/CategoriesSection';
 import { QuickAddSection } from '../components/management/QuickAddSection';
@@ -77,17 +72,12 @@ export function Management() {
 
   return (
     <div className="page">
-      <h1 className="page-title">จัดการ</h1>
-      <Link to="/guide" className="card guide-link">
-        <span aria-hidden="true">📖</span>
-        <span className="guide-link-main">
-          <strong>คู่มือการใช้งาน</strong>
-          <span className="text-secondary-sm">ให้แอปพากดทีละขั้น ทุกฟีเจอร์</span>
-        </span>
-        <span aria-hidden="true">›</span>
-      </Link>
-      <ThemePicker />
-      <DailyLimitSetting />
+      <div className="page-title-row">
+        <h1 className="page-title">จัดการ</h1>
+        <Link to="/settings" className="settings-gear" aria-label="ตั้งค่า">
+          <SettingsIcon size={20} /> ตั้งค่า
+        </Link>
+      </div>
       <div className="segmented">
         <button className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>บัญชี</button>
         <button className={tab === 'categories' ? 'active' : ''} onClick={() => setTab('categories')}>หมวดหมู่</button>
@@ -138,10 +128,6 @@ export function Management() {
         />
       )}
 
-      <GoogleSyncCard />
-      <WeatherSetting />
-      <PinLockSetting />
-      <BackupCard />
 
       {accountModal && (
         <AccountForm

@@ -5,7 +5,6 @@ import { syncToGoogleSheets, SheetShrinkError } from '../lib/sheets/export';
 import { importFromGoogleSheets } from '../lib/sheets/import';
 import { getSpreadsheetUrl } from '../lib/sheets/api';
 import { isAutoSyncEnabled, setAutoSyncEnabled } from '../lib/autoSync';
-import { SlipInboxSetup } from './SlipInboxSetup';
 import { confirmDialog } from '../lib/confirm';
 
 export function GoogleSyncCard() {
@@ -119,7 +118,6 @@ export function GoogleSyncCard() {
         <button className="delete-btn" style={{ marginTop: 10 }} onClick={disconnect}>ปิดซิงก์อัตโนมัติ</button>
       )}
 
-      {enabled && sheetUrl && <SlipInboxSetup sheetUrl={sheetUrl} />}
     </div>
   );
 }

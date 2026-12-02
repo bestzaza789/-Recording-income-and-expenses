@@ -149,7 +149,7 @@ export const TOURS: Tour[] = [
       { target: { sel: '.speed-dial-action', text: 'สแกนสลิป' }, text: 'เลือก "สแกนสลิป"' },
       { target: `${M} .scanner-drop`, mode: 'info', text: 'เลือกรูปสลิปจากเครื่อง แอปอ่านจำนวนเงินและเดาบัญชีกับหมวดให้ แล้วให้คุณยืนยันก่อนบันทึกเสมอ ไม่บันทึกเองอัตโนมัติ' },
       { target: `${M} .modal-header`, clickText: 'ยกเลิก', text: 'ตอนนี้ยังไม่ต้องเลือกรูป กด "ยกเลิก" เพื่อปิด' },
-      { text: 'ถ้าใช้ iPhone ตั้งให้สลิปเด้งเข้าแอปอัตโนมัติได้ ดูคู่มือ "สำรองข้อมูลลง Google Sheets"', nextLabel: 'เสร็จสิ้น' },
+      { text: 'ถ้าใช้ iPhone ตั้งให้สลิปเด้งเข้าแอปอัตโนมัติได้ เปิดได้ที่ จัดการ → ตั้งค่า → สลิปอัตโนมัติ', nextLabel: 'เสร็จสิ้น' },
     ],
   },
   {
@@ -213,7 +213,7 @@ export const TOURS: Tour[] = [
     title: 'ตั้งยอดใช้ได้วันละ',
     blurb: 'ตั้งงบรายวัน เลือกหมวด และทบยอดวันถัดไป',
     steps: [
-      { route: '/management', target: '.daily-limit-row', clickText: 'บันทึก', canSkip: true, text: 'พิมพ์ยอดที่ใช้ได้ต่อวัน เช่น 300 แล้วกด "บันทึก"' },
+      { route: '/settings/daily-limit', target: `${M} .daily-limit-row`, clickText: 'บันทึก', canSkip: true, text: 'พิมพ์ยอดที่ใช้ได้ต่อวัน เช่น 300 แล้วกด "บันทึก"' },
       { target: '.daily-chips', mode: 'info', optional: true, text: 'เลือกนับเฉพาะบางหมวดก็ได้ เช่น นับแค่ค่าอาหาร ไม่เลือกคือนับทุกหมวด' },
       { target: '.daily-rollover', mode: 'info', optional: true, text: 'เปิด "ทบยอด" แล้วเงินที่เหลือ (หรือใช้เกิน) ของวันก่อนจะบวก/ลบเข้ากับวันถัดไป รีเซ็ตทุกต้นเดือน' },
       { route: '/', target: '.allowance-card', mode: 'info', optional: true, text: 'การ์ดนี้บนหน้าหลักบอกว่าวันนี้ใช้ได้อีกเท่าไหร่', nextLabel: 'เสร็จสิ้น' },
@@ -247,9 +247,9 @@ export const TOURS: Tour[] = [
     title: 'สำรองข้อมูลลง Google Sheets',
     blurb: 'สำรองอัตโนมัติ และกู้คืนเมื่อเปลี่ยนเครื่อง',
     steps: [
-      { route: '/management', target: { sel: '.card', text: 'ซิงก์ Google Sheets' }, mode: 'info', text: 'ข้อมูลทั้งหมดเก็บในเครื่องนี้ ถ้าเชื่อม Google Sheets จะสำรองไว้ในชีตของคุณเอง' },
-      { target: { sel: '.card .upload-btn', text: 'เชื่อม Google Sheets|ซิงก์ตอนนี้' }, mode: 'info', optional: true, text: 'กดครั้งแรกเพื่อเชื่อมบัญชี Google หลังจากนั้นส่งข้อมูลไปให้เองทุกครั้งที่มีการเปลี่ยนแปลง' },
-      { target: { sel: '.card .icon-btn', text: 'นำเข้าจากชีต' }, mode: 'info', optional: true, text: 'เปลี่ยนเครื่องหรือข้อมูลหาย กด "นำเข้าจากชีต" เพื่อดึงข้อมูลกลับ โดยไม่ทับของที่มีอยู่แล้ว' },
+      { route: '/settings/sheets', target: M, mode: 'info', text: 'ข้อมูลทั้งหมดเก็บในเครื่องนี้ ถ้าเชื่อม Google Sheets จะสำรองไว้ในชีตของคุณเอง' },
+      { target: { sel: `${M} .upload-btn`, text: 'เชื่อม Google Sheets|ซิงก์ตอนนี้' }, mode: 'info', optional: true, text: 'กดครั้งแรกเพื่อเชื่อมบัญชี Google หลังจากนั้นส่งข้อมูลไปให้เองทุกครั้งที่มีการเปลี่ยนแปลง' },
+      { target: { sel: `${M} .icon-btn`, text: 'นำเข้าจากชีต' }, mode: 'info', optional: true, text: 'เปลี่ยนเครื่องหรือข้อมูลหาย กด "นำเข้าจากชีต" เพื่อดึงข้อมูลกลับ โดยไม่ทับของที่มีอยู่แล้ว' },
       { text: 'ข้อควรระวัง: ซิงก์แต่ละครั้งเขียนทับชีตด้วยข้อมูลในเครื่อง ถ้าเปลี่ยนเครื่อง ให้กด "นำเข้าจากชีต" ก่อนซิงก์', nextLabel: 'เสร็จสิ้น' },
     ],
   },
@@ -259,8 +259,8 @@ export const TOURS: Tour[] = [
     title: 'เปลี่ยนธีมสี',
     blurb: 'เลือกสีของแอปให้ถูกใจ',
     steps: [
-      { route: '/management', target: '.theme-options', text: 'แตะเลือกธีมที่ชอบ' },
-      { text: 'สวยเลย! เปลี่ยนได้ทุกเมื่อที่หน้า "จัดการ"', nextLabel: 'เสร็จสิ้น' },
+      { route: '/settings/theme', target: `${M} .theme-options`, text: 'แตะเลือกธีมที่ชอบ' },
+      { text: 'สวยเลย! เปลี่ยนได้ทุกเมื่อที่ จัดการ → ตั้งค่า', nextLabel: 'เสร็จสิ้น' },
     ],
   },
 ];
