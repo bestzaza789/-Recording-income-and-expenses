@@ -44,6 +44,11 @@ export function TransactionRow({ transaction, category, onDelete, onEdit, runnin
         {transaction.note && transaction.note !== title && (
           <div className="tx-note">{transaction.note}</div>
         )}
+        {transaction.tags && transaction.tags.length > 0 && (
+          <div className="tx-tags">
+            {transaction.tags.map((tag) => <span key={tag} className="tx-tag">#{tag}</span>)}
+          </div>
+        )}
         <div className="tx-date">{formatDateTime(transaction.date)}</div>
       </div>
       <div>

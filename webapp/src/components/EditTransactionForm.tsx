@@ -7,6 +7,7 @@ import { EMPTY } from '../lib/empty';
 import { updateTransaction } from '../db/transactionManager';
 import { toDatetimeLocalValue } from '../lib/format';
 import { sortAccounts } from '../lib/lookup';
+import { TagInput } from './TagInput';
 
 // One edit form for every transaction type, so a slip saved as the wrong kind
 // can be switched between "money out" (expense), income, and a move between
@@ -23,6 +24,7 @@ export function EditTransactionForm({ existing, onClose }: { existing: Transacti
   const [toAccountId, setToAccountId] = useState(existing.toAccountId ?? '');
   const [categoryId, setCategoryId] = useState(existing.categoryId ?? '');
   const [note, setNote] = useState(existing.note ?? '');
+  const [tags, setTags] = useState<string[]>(existing.tags ?? []);
 
   const typeCategories = type === 'transfer' ? [] : categories.filter((c) => c.type === type);
   // Keep the category only if it fits the chosen type; otherwise fall back to the first one
@@ -50,6 +52,7 @@ export function EditTransactionForm({ existing, onClose }: { existing: Transacti
       accountId,
       toAccountId: type === 'transfer' ? toAccountId : undefined,
       categoryId: type === 'transfer' ? undefined : effectiveCategoryId,
+      tags,
     });
     await showSaved();
     onClose();
@@ -111,6 +114,10 @@ export function EditTransactionForm({ existing, onClose }: { existing: Transacti
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="โน้ต" style={{ textAlign: 'left' }} />
           </div>
         </div>
+      </div>
+      <div className="form-section">
+        <div className="form-section-title">แท็ก (ไม่บังคับ)</div>
+        <TagInput value={tags} onChange={setTags} />
       </div>
     </Modal>
   );

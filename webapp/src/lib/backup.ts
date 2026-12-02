@@ -68,7 +68,7 @@ export async function exportTransactionsCsv(): Promise<number> {
   const accountName = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
-  const rows = [['date', 'type', 'amount', 'account', 'to_account', 'category', 'note']];
+  const rows = [['date', 'type', 'amount', 'account', 'to_account', 'category', 'note', 'tags']];
   for (const t of transactions) {
     rows.push([
       formatSheetDate(t.date),
@@ -78,6 +78,7 @@ export async function exportTransactionsCsv(): Promise<number> {
       (t.toAccountId && accountName.get(t.toAccountId)) || '',
       (t.categoryId && categoryName.get(t.categoryId)) || '',
       t.note ?? '',
+      (t.tags ?? []).join(', '),
     ]);
   }
   // BOM so Excel opens Thai text correctly

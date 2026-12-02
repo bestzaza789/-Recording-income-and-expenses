@@ -10,6 +10,8 @@ import { BookmarkForm } from '../components/BookmarkForm';
 import { RecurringForm } from '../components/RecurringForm';
 import { GoogleSyncCard } from '../components/GoogleSyncCard';
 import { BackupCard } from '../components/BackupCard';
+import { WeatherSetting } from '../components/WeatherSetting';
+import { PinLockSetting } from '../components/PinLockSetting';
 import { ThemePicker } from '../components/ThemePicker';
 import { DailyLimitSetting } from '../components/DailyLimitSetting';
 import { AccountsSection } from '../components/management/AccountsSection';
@@ -137,6 +139,8 @@ export function Management() {
       )}
 
       <GoogleSyncCard />
+      <WeatherSetting />
+      <PinLockSetting />
       <BackupCard />
 
       {accountModal && (

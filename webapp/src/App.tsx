@@ -13,6 +13,7 @@ import { Budget } from './pages/Budget';
 import { AccountDetail } from './pages/AccountDetail';
 import { Guide } from './pages/Guide';
 import { TourOverlay } from './components/TourOverlay';
+import { LockScreen } from './components/LockScreen';
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
         <TourOverlay />
         <MonthEndCelebration />
         <BadgeWatcher />
+        <LockScreen />
       </div>
     </HashRouter>
   );

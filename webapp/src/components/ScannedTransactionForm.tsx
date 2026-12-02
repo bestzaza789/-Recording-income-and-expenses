@@ -13,6 +13,7 @@ import { accountForSuffix, declineSuffix, forgetSuffix, lockSuggestion, recordSi
 import { categoryFor, sortAccounts } from '../lib/lookup';
 import { formatCurrency, formatDateTime, toDatetimeLocalValue } from '../lib/format';
 import { TRANSACTION_TYPE_LABEL } from '../lib/labels';
+import { TagInput } from './TagInput';
 
 type Mode = 'expense' | 'transfer';
 
@@ -46,6 +47,7 @@ export function ScannedTransactionForm({
   const [toAccountId, setToAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [note, setNote] = useState('สแกนจากสลิป');
+  const [tags, setTags] = useState<string[]>([]);
   const [transferReason, setTransferReason] = useState<'name' | 'remembered' | null>(null);
   const [initialized, setInitialized] = useState(false);
   // How the source account was picked, so the form can say how sure it is.
@@ -164,9 +166,9 @@ export function ScannedTransactionForm({
   async function save() {
     if (disabled) return;
     if (mode === 'transfer') {
-      await addTransaction({ amount: amountNum, type: 'transfer', date, note, accountId, toAccountId });
+      await addTransaction({ amount: amountNum, type: 'transfer', date, note, accountId, toAccountId, tags });
     } else {
-      await addTransaction({ amount: amountNum, type: 'expense', date, note, accountId, categoryId });
+      await addTransaction({ amount: amountNum, type: 'expense', date, note, accountId, categoryId, tags });
     }
 
     // Learn from the confirmed choice. Only trust sender/receiver order when the
@@ -281,6 +283,10 @@ export function ScannedTransactionForm({
             <input value={note} onChange={(e) => setNote(e.target.value)} style={{ textAlign: 'left' }} />
           </div>
         </div>
+      </div>
+      <div className="form-section">
+        <div className="form-section-title">แท็ก (ไม่บังคับ)</div>
+        <TagInput value={tags} onChange={setTags} />
       </div>
     </Modal>
   );

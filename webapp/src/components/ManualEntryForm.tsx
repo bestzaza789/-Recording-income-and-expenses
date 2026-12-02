@@ -9,8 +9,9 @@ import { addTransaction } from '../db/transactionManager';
 import { toDatetimeLocalValue } from '../lib/format';
 import { CategoryIcon } from '../lib/icons';
 import { sortAccounts } from '../lib/lookup';
+import { TagInput } from './TagInput';
 
-const STEP_TITLES = ['รายจ่ายหรือรายรับ?', 'จำนวนเงิน', 'วันและเวลา', 'บัญชี', 'หมวดหมู่', 'โน้ต'];
+const STEP_TITLES = ['รายจ่ายหรือรายรับ?', 'จำนวนเงิน', 'วันและเวลา', 'บัญชี', 'หมวดหมู่', 'โน้ตและแท็ก'];
 
 export function ManualEntryForm({ onClose }: { onClose: () => void }) {
   const accounts = useLiveQuery(() => db.accounts.toArray().then(sortAccounts), []) ?? EMPTY;
@@ -22,6 +23,7 @@ export function ManualEntryForm({ onClose }: { onClose: () => void }) {
   const [accountId, setAccountId] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [note, setNote] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [step, setStep] = useState(0);
 
   const filteredCategories = categories.filter((c) => c.type === type);
@@ -47,6 +49,7 @@ export function ManualEntryForm({ onClose }: { onClose: () => void }) {
       note: note || undefined,
       accountId,
       categoryId,
+      tags,
     });
     const warning = type === 'expense' ? await budgetWarningAfterExpense(categoryId, amountNum, new Date(date)) : null;
     if (warning) await showSaved(warning, { tone: 'warn' });
@@ -120,6 +123,7 @@ export function ManualEntryForm({ onClose }: { onClose: () => void }) {
       {step === 5 && (
         <div className="wizard-input-step">
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="โน้ต (ไม่บังคับ)" style={{ textAlign: 'left' }} />
+          <div style={{ marginTop: 12 }}><TagInput value={tags} onChange={setTags} /></div>
           <button className="upload-btn" style={{ width: '100%', justifyContent: 'center', marginTop: 16 }} disabled={disabled} onClick={save}>
             บันทึก
           </button>

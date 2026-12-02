@@ -12,6 +12,8 @@ import { QuickAddSuggestionCard } from '../components/QuickAddSuggestionCard';
 import { TransactionRow } from '../components/TransactionRow';
 import { EmptyState } from '../components/EmptyState';
 import { Mascot, type MascotMood } from '../components/Mascot';
+import { HeroSky } from '../components/HeroSky';
+import { useWeather, WEATHER_LABEL, type WeatherKind } from '../lib/weather';
 import { ManualEntryForm } from '../components/ManualEntryForm';
 import { TransferForm } from '../components/TransferForm';
 import { QuickAddBar } from '../components/QuickAddBar';
@@ -34,6 +36,17 @@ function phaseOfDay(): 'dawn' | 'day' | 'dusk' | 'night' {
   return 'night';
 }
 
+const WEATHER_EMOJI: Record<WeatherKind, [day: string, night: string]> = {
+  clear: ['☀️', '🌙'],
+  partly: ['⛅', '☁️'],
+  cloudy: ['☁️', '☁️'],
+  fog: ['🌫️', '🌫️'],
+  drizzle: ['🌦️', '🌧️'],
+  rain: ['🌧️', '🌧️'],
+  storm: ['⛈️', '⛈️'],
+  snow: ['❄️', '❄️'],
+};
+
 function greeting() {
   const h = new Date().getHours();
   if (h < 5) return 'ดึกแล้วนะ พักผ่อนบ้าง 🌙';
@@ -45,6 +58,8 @@ function greeting() {
 
 export function Dashboard() {
   const navigate = useNavigate();
+  const weather = useWeather();
+  const phase = phaseOfDay();
   const [activeForm, setActiveForm] = useState<'manual' | 'transfer' | 'scan' | null>(null);
   const [pieRange, setPieRange] = useState<'today' | 'month'>('today');
 
@@ -98,7 +113,8 @@ export function Dashboard() {
 
   return (
     <div className="page dashboard">
-      <header className="hero" data-tod={phaseOfDay()}>
+      <header className="hero" data-tod={phase} data-wx={weather?.kind}>
+        <HeroSky phase={phase} kind={weather?.kind} />
         <div className="hero-mascot"><Mascot mood={heroMood} size={64} reason={heroReason} /></div>
         <div className="app-version">{__APP_VERSION__}</div>
         <div className="hero-greeting">{greeting()}</div>
@@ -124,6 +140,11 @@ export function Dashboard() {
           </span>
           <span className="month-pill-caption">เดือนนี้</span>
         </div>
+        {weather && (
+          <div className="weather-chip" title={WEATHER_LABEL[weather.kind]}>
+            {WEATHER_EMOJI[weather.kind][phase === 'night' ? 1 : 0]} {weather.temp}° · {WEATHER_LABEL[weather.kind]}
+          </div>
+        )}
       </header>
 
       <div className="account-carousel">

@@ -1,3 +1,4 @@
+import { formatTagList } from '../tags';
 import { db } from '../../db/db';
 import { formatSheetDate } from '../format';
 import { categoryFor, accountNameFor, sortAccounts } from '../lookup';
@@ -27,7 +28,7 @@ async function buildTransactionRows(): Promise<string[][]> {
     db.transactions.orderBy('date').reverse().toArray(),
   ]);
 
-  const header = ['Date', 'Type', 'Amount', 'Account', 'To Account', 'Category', 'Note'];
+  const header = ['Date', 'Type', 'Amount', 'Account', 'To Account', 'Category', 'Note', 'Tags'];
   const rows = transactions.map((t) => [
     formatSheetDate(t.date),
     t.transactionType,
@@ -36,6 +37,7 @@ async function buildTransactionRows(): Promise<string[][]> {
     accountNameFor(accounts, t.toAccountId),
     categoryFor(categories, t.categoryId)?.name ?? '',
     t.note ?? '',
+    formatTagList(t.tags),
   ]);
 
   return [header, ...rows];

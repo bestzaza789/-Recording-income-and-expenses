@@ -1,3 +1,4 @@
+import { parseTagList } from '../tags';
 import { db, newId, type AccountType, type CategoryType, type TransactionType } from '../../db/db';
 import { addTransaction } from '../../db/transactionManager';
 import { requestAccessToken, isGoogleSyncConfigured } from '../googleAuth';
@@ -302,7 +303,7 @@ export async function importFromGoogleSheets(interactive: boolean): Promise<Impo
 
   let transactionsImported = 0;
   let transactionsSkipped = 0;
-  for (const [dateStr, typeStr, amountStr, accName = '', toAccName = '', catName = '', note = ''] of transactionRows.slice(1)) {
+  for (const [dateStr, typeStr, amountStr, accName = '', toAccName = '', catName = '', note = '', tagsStr = ''] of transactionRows.slice(1)) {
     if (!dateStr || !typeStr || !amountStr) continue;
     const type = typeStr.trim().toLowerCase() as TransactionType;
     const amount = parseAmount(amountStr);
@@ -330,6 +331,7 @@ export async function importFromGoogleSheets(interactive: boolean): Promise<Impo
       accountId: account.id,
       toAccountId: toAccount?.id,
       categoryId: category?.id,
+      tags: parseTagList(tagsStr),
     });
     transactionsImported++;
   }

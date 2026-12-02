@@ -76,6 +76,7 @@ export interface Transaction {
   accountId: string;
   toAccountId?: string;
   categoryId?: string;
+  tags?: string[];     // free-form labels without '#'; not indexed (filtered in memory)
 }
 
 export interface Bookmark {

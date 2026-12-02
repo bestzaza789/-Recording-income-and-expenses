@@ -40,6 +40,7 @@ export interface AddTransactionInput {
   accountId: string;
   toAccountId?: string;
   categoryId?: string;
+  tags?: string[];
 }
 
 export async function addTransaction(input: AddTransactionInput): Promise<string> {
@@ -53,6 +54,7 @@ export async function addTransaction(input: AddTransactionInput): Promise<string
     accountId: input.accountId,
     toAccountId: input.type === 'transfer' ? input.toAccountId : undefined,
     categoryId: input.categoryId,
+    tags: input.tags?.length ? input.tags : undefined,
   };
 
   await db.transaction('rw', db.transactions, db.accounts, async () => {
@@ -83,6 +85,7 @@ export interface UpdateTransactionInput {
   categoryId?: string;
   date: Date;
   note?: string;
+  tags?: string[];
 }
 
 // A Google Sheets import once read the sheet's Buddhist-era dates (year 2569)
@@ -120,6 +123,7 @@ export async function updateTransaction(transactionId: string, input: UpdateTran
       categoryId: input.categoryId,
       date: input.date,
       note: input.note,
+      tags: input.tags?.length ? input.tags : undefined,
     });
 
     await applyImpact(input.type, input.amount, input.accountId, toAccountId);
