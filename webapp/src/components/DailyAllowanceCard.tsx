@@ -6,6 +6,7 @@ import {
 } from '../lib/dailyAllowance';
 import { formatCurrency, startOfDay, startOfMonth } from '../lib/format';
 import { Mascot } from './Mascot';
+import { isAdjustmentCategoryName } from '../lib/reconcile';
 
 /** "วันนี้ใช้ได้อีก ฿320 🐱" — the daily limit set in Management minus today's expenses. */
 export function DailyAllowanceCard() {
@@ -29,7 +30,11 @@ export function DailyAllowanceCard() {
   const known = new Set([UNCATEGORIZED, ...categories.map((c) => c.id)]);
   const categoryIds = savedCategoryIds.filter((id) => known.has(id));
 
-  const { spent, carry, available, left } = computeAllowance(transactions, { limit, categoryIds, rolloverFrom });
+  // Balance adjustments are bookkeeping corrections, not today's spending.
+  const adjustmentIds = new Set(categories.filter((c) => isAdjustmentCategoryName(c.name)).map((c) => c.id));
+  const counted = transactions.filter((t) => !t.categoryId || !adjustmentIds.has(t.categoryId));
+
+  const { spent, carry, available, left } = computeAllowance(counted, { limit, categoryIds, rolloverFrom });
   const over = left < 0;
   const signed = (n: number) => `${n < 0 ? '-' : '+'}${formatCurrency(Math.abs(n))}`;
   const budgetLabel = rollover && carry !== 0 ? `วันนี้ ${formatCurrency(available)}` : `วันละ ${formatCurrency(limit)}`;

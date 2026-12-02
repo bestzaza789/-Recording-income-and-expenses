@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, Scale } from 'lucide-react';
 import { PageSkeleton } from '../components/Skeleton';
 import { db } from '../db/db';
 import { EMPTY } from '../lib/empty';
@@ -16,11 +16,13 @@ import { categoryFor } from '../lib/lookup';
 import { ACCOUNT_TYPE_LABEL } from '../lib/labels';
 import type { Transaction } from '../db/db';
 import { EmptyState } from '../components/EmptyState';
+import { ReconcileForm } from '../components/ReconcileForm';
 
 export function AccountDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [reconciling, setReconciling] = useState(false);
 
   const account = useLiveQuery(() => (id ? db.accounts.get(id) : undefined), [id]);
   const allTransactionsQuery = useLiveQuery(() => db.transactions.toArray(), []);
@@ -111,6 +113,10 @@ export function AccountDetail() {
         {ACCOUNT_TYPE_LABEL[account.accountType]} · ยอดเริ่มต้น {formatCurrency(account.initialBalance)}
       </div>
 
+      <button className="icon-btn" style={{ marginTop: 12 }} onClick={() => setReconciling(true)}>
+        <Scale size={16} style={{ marginRight: 6 }} /> ปรับยอดให้ตรงจริง
+      </button>
+
       {mismatch && (
         <div className="card" style={{ marginTop: 16, borderColor: 'var(--red)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <AlertTriangle size={18} color="var(--red)" style={{ flexShrink: 0, marginTop: 2 }} />
@@ -148,6 +154,7 @@ export function AccountDetail() {
         </div>
       ))}
 
+      {reconciling && <ReconcileForm account={account} onClose={() => setReconciling(false)} />}
       {editing && <EditTransactionForm existing={editing} onClose={() => setEditing(null)} />}
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-export type MascotMood = 'happy' | 'cheer' | 'sleepy' | 'shocked';
+export type MascotMood = 'happy' | 'cheer' | 'sleepy' | 'shocked' | 'angry';
 
 interface Props {
   mood?: MascotMood;
@@ -130,6 +130,17 @@ function MascotArt({ mood = 'happy', size = 72 }: Props) {
             <ellipse cx="40" cy="56" rx="3" ry="2.2" fill="#1b2a41" opacity="0.8" />
             <text className="mascot-zzz" x="60" y="22" fontSize="11" fontWeight="800" fill="currentColor">z</text>
             <text className="mascot-zzz mascot-zzz-2" x="68" y="12" fontSize="8" fontWeight="800" fill="currentColor">z</text>
+          </g>
+        )}
+        {mood === 'angry' && (
+          <g>
+            <ellipse cx="40" cy="46" rx="29" ry="26" fill="#ef4444" opacity="0.2" />
+            <ellipse cx="29" cy={eyeY + 1} rx="3" ry="3.4" fill="#1b2a41" />
+            <ellipse cx="51" cy={eyeY + 1} rx="3" ry="3.4" fill="#1b2a41" />
+            <path d="M21 36 L35 41" stroke="#1b2a41" strokeWidth="3" strokeLinecap="round" />
+            <path d="M59 36 L45 41" stroke="#1b2a41" strokeWidth="3" strokeLinecap="round" />
+            <path d="M33 59 Q40 52 47 59" stroke="#1b2a41" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <text className="mascot-steam" x="56" y="22" fontSize="14">💢</text>
           </g>
         )}
         {mood === 'shocked' && (

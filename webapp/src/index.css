@@ -1950,6 +1950,8 @@ button {
 @media (prefers-reduced-motion: no-preference) {
   .mascot-body { animation: mascot-bob 3.2s var(--ease-out) infinite alternate; }
   .mascot-shocked .mascot-body { animation: mascot-shake 0.5s ease-in-out infinite; }
+  .mascot-angry .mascot-body { animation: mascot-shake 0.3s ease-in-out infinite; }
+  .mascot-steam { transform-box: fill-box; transform-origin: center; animation: mascot-puff 0.9s ease-in-out infinite alternate; }
   .mascot-arm { transform-box: fill-box; transform-origin: 50% 100%; animation: mascot-wave 0.9s ease-in-out infinite alternate; }
   .mascot-arm-r { animation-delay: 0.25s; }
   .mascot-zzz { animation: mascot-zzz 2.4s ease-in-out infinite; }
@@ -1960,6 +1962,10 @@ button {
 @keyframes mascot-bob {
   from { transform: translateY(0) scale(1, 1); }
   to { transform: translateY(-3px) scale(1.02, 0.98); }
+}
+@keyframes mascot-puff {
+  from { transform: scale(0.85); }
+  to { transform: scale(1.2); }
 }
 @keyframes mascot-shake {
   0%, 100% { transform: translateX(0); }

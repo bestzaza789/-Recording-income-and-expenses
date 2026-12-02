@@ -2,6 +2,7 @@ import { db, newId, type Account, type Bookmark, type CategoryType, type LoanDir
 import { EMOJI_PREFIX } from '../lib/iconData';
 import { scheduleAutoSync } from '../lib/autoSync';
 import { nextAccountSortOrder } from '../lib/lookup';
+import { ADJUST_CATEGORY } from '../lib/reconcile';
 
 async function applyDelta(accountId: string, delta: number) {
   const account = await db.accounts.get(accountId);
@@ -247,4 +248,36 @@ export async function settleLoan(loanId: string, accountId: string): Promise<voi
     await db.loans.update(loanId, { settled: true, settledAt: new Date() });
   });
   scheduleAutoSync();
+}
+
+async function adjustmentCategoryId(kind: 'surplus' | 'deficit'): Promise<string> {
+  const { name, type } = ADJUST_CATEGORY[kind];
+  const existing = (await db.categories.toArray()).find((c) => c.name === name && c.type === type);
+  if (existing) return existing.id;
+  const id = newId();
+  await db.categories.add({ id, name, type, iconName: EMOJI_PREFIX + '⚖️', hexColor: '8E8E93' });
+  return id;
+}
+
+/**
+ * Makes the account's balance equal `actualBalance` by recording the gap as an
+ * income (money we never logged coming in) or expense (spending we never
+ * logged) in a dedicated "ปรับยอด" category. Returns the signed difference
+ * (actual − recorded); 0 means nothing was recorded.
+ */
+export async function reconcileAccount(accountId: string, actualBalance: number): Promise<number> {
+  const account = await db.accounts.get(accountId);
+  if (!account) return 0;
+  const difference = Math.round((actualBalance - account.currentBalance) * 100) / 100;
+  if (Math.abs(difference) < 0.005) return 0;
+  const kind = difference > 0 ? 'surplus' : 'deficit';
+  await addTransaction({
+    amount: Math.abs(difference),
+    type: difference > 0 ? 'income' : 'expense',
+    date: new Date(),
+    note: 'ปรับยอดให้ตรงกับยอดจริง',
+    accountId,
+    categoryId: await adjustmentCategoryId(kind),
+  });
+  return difference;
 }
