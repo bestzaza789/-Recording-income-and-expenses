@@ -1,7 +1,7 @@
 import { useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  BookOpen, ChevronLeft, ChevronRight, CloudSun, FileSpreadsheet, HardDriveDownload, Lock, Palette, Receipt, Sparkles, Wallet,
+  BookOpen, ChevronLeft, ChevronRight, CloudSun, FileSpreadsheet, HardDriveDownload, Lock, Palette, Receipt, Wallet,
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { ThemePicker } from '../components/ThemePicker';
@@ -11,7 +11,6 @@ import { PinLockSetting } from '../components/PinLockSetting';
 import { GoogleSyncCard } from '../components/GoogleSyncCard';
 import { SlipInboxSetup } from '../components/SlipInboxSetup';
 import { BackupCard } from '../components/BackupCard';
-import { AiQuickAddSetting } from '../components/AiQuickAddSetting';
 import { THEMES, getTheme } from '../lib/theme';
 import { getDailyLimit } from '../lib/dailyAllowance';
 import { formatCurrency } from '../lib/format';
@@ -22,7 +21,6 @@ import { isAutoSyncEnabled } from '../lib/autoSync';
 import { isGoogleSyncConfigured } from '../lib/googleAuth';
 import { getSpreadsheetUrl } from '../lib/sheets/api';
 import { isSlipInboxEnabled } from '../lib/sheets/inbox';
-import { isAiQuickAddConfigured } from '../lib/aiQuickAdd';
 
 interface Section {
   id: string;
@@ -64,11 +62,6 @@ const GROUPS: Group[] = [
           return !w.enabled ? 'ปิด' : w.source === 'bangkok' ? 'กรุงเทพฯ' : 'ตำแหน่งปัจจุบัน';
         },
         render: () => <WeatherSetting />,
-      },
-      {
-        id: 'ai-quickadd', title: 'พิมพ์บอก AI', Icon: Sparkles, tint: '#a855f7',
-        summary: () => (isAiQuickAddConfigured() ? 'เปิดอยู่' : 'ยังไม่ตั้ง'),
-        render: () => <AiQuickAddSetting />,
       },
     ],
   },

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, PencilLine, ScanLine, Sparkles } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, PencilLine, ScanLine } from 'lucide-react';
 import { db } from '../db/db';
 import { EMPTY } from '../lib/empty';
 import { formatCurrency, startOfDay } from '../lib/format';
@@ -17,8 +17,6 @@ import { useWeather, WEATHER_LABEL, type WeatherKind } from '../lib/weather';
 import { ManualEntryForm } from '../components/ManualEntryForm';
 import { TransferForm } from '../components/TransferForm';
 import { QuickAddBar } from '../components/QuickAddBar';
-import { AiQuickAddFlow } from '../components/AiQuickAddFlow';
-import { isAiQuickAddConfigured } from '../lib/aiQuickAdd';
 import { SlipInboxCard } from '../components/SlipInboxCard';
 import { DailyAllowanceCard } from '../components/DailyAllowanceCard';
 import { BadgesCard } from '../components/BadgesCard';
@@ -62,7 +60,7 @@ export function Dashboard() {
   const navigate = useNavigate();
   const weather = useWeather();
   const phase = phaseOfDay();
-  const [activeForm, setActiveForm] = useState<'manual' | 'transfer' | 'scan' | 'ai' | null>(null);
+  const [activeForm, setActiveForm] = useState<'manual' | 'transfer' | 'scan' | null>(null);
   const [pieRange, setPieRange] = useState<'today' | 'month'>('today');
 
   const accountsQuery = useLiveQuery(() => db.accounts.toArray().then(sortAccounts), []);
@@ -201,9 +199,6 @@ export function Dashboard() {
 
       <SpeedDial
         actions={[
-          ...(isAiQuickAddConfigured()
-            ? [{ key: 'ai', label: 'พิมพ์บอก AI', Icon: Sparkles, onSelect: () => setActiveForm('ai') }]
-            : []),
           { key: 'scan', label: 'สแกนสลิป', Icon: ScanLine, onSelect: () => setActiveForm('scan') },
           { key: 'transfer', label: 'โอนเงินระหว่างบัญชี', Icon: ArrowLeftRight, onSelect: () => setActiveForm('transfer') },
           { key: 'manual', label: 'บันทึกเอง', Icon: PencilLine, onSelect: () => setActiveForm('manual') },
@@ -212,7 +207,6 @@ export function Dashboard() {
 
       {activeForm === 'manual' && <ManualEntryForm onClose={() => setActiveForm(null)} />}
       {activeForm === 'transfer' && <TransferForm onClose={() => setActiveForm(null)} />}
-      {activeForm === 'ai' && <AiQuickAddFlow onClose={() => setActiveForm(null)} />}
       {activeForm === 'scan' && (
         <Suspense fallback={<SheetLoading />}>
           <SlipScanner onClose={() => setActiveForm(null)} />
