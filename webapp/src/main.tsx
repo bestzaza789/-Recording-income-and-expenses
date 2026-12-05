@@ -6,8 +6,10 @@ import { seedDefaultsIfEmpty } from './db/db'
 import { generateDueRecurring } from './db/recurringEngine'
 import { removeBuddhistEraImports } from './db/transactionManager'
 import { applyTheme, getTheme } from './lib/theme'
+import { initViewportHeightVar } from './lib/viewportHeight'
 
 applyTheme(getTheme())
+initViewportHeightVar()
 
 seedDefaultsIfEmpty()
   .then(() => removeBuddhistEraImports())

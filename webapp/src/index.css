@@ -1120,7 +1120,10 @@ button {
 
 .modal-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-vh, 100vh);
   background: var(--backdrop);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -2111,7 +2114,10 @@ button {
 
 .onboarding {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-vh, 100vh);
   z-index: 400;
   background: var(--bg);
   display: flex;
