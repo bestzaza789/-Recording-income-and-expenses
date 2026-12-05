@@ -17,6 +17,7 @@ import { useWeather, WEATHER_LABEL, type WeatherKind } from '../lib/weather';
 import { ManualEntryForm } from '../components/ManualEntryForm';
 import { TransferForm } from '../components/TransferForm';
 import { QuickAddBar } from '../components/QuickAddBar';
+import { AiQuickAddBar } from '../components/AiQuickAddBar';
 import { SlipInboxCard } from '../components/SlipInboxCard';
 import { DailyAllowanceCard } from '../components/DailyAllowanceCard';
 import { BadgesCard } from '../components/BadgesCard';
@@ -159,6 +160,9 @@ export function Dashboard() {
 
       <div>
         <QuickAddBar />
+      </div>
+      <div>
+        <AiQuickAddBar />
       </div>
 
       {transactions.length > 0 && (
